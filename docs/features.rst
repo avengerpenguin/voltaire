@@ -93,7 +93,13 @@ and verify the CMP's ``__tcfapi`` in a browser.
 Custom CSS Styles
 -----------------
 
-Voltaire out of the box uses `awsm.css <https://igoradamenko.github.io/awsm.css/>`_ to provide a sensible baseline plus some extra defaults added by Voltaire itself.
+Voltaire uses `awsm.css <https://igoradamenko.github.io/awsm.css/>`_ by default to provide a sensible baseline plus Voltaire's own shared styles. To use a classless `Pico CSS <https://picocss.com/>`_ colour theme instead, set ``PICO_THEME`` in ``pelicanconf.py``. For example:
+
+.. code-block:: python
+
+   PICO_THEME = "blue"
+
+This loads Pico CSS 2.1.1's ``pico.classless.blue.min.css`` stylesheet. Omitting ``PICO_THEME`` retains awsm.css, so existing sites do not change unexpectedly.
 
 If you wish to custom your styles, create a file at the path ``static/css/style.scss`` and write any valid SCSS in that file.
 

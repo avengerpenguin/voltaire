@@ -169,7 +169,11 @@
 
 
 
+    {% if PICO_THEME | default("", true) %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.classless.{{ PICO_THEME }}.min.css" />
+    {% else %}
     <link rel="stylesheet" href="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/css/awsm.css" />
+    {% endif %}
 
     {% assets filters="sass,cssmin", output="css/common.min.css", "css/common.scss" %}
         <link rel="stylesheet" href="{{ SITEURL }}/{{ ASSET_URL }}">
