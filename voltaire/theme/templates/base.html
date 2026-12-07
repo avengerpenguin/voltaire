@@ -76,9 +76,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-    <meta name="msapplication-TileColor" content="#2b5797">
-    <meta name="theme-color" content="#ffffff">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="{{ MASK_ICON_COLOR | default('#5bbad5') }}">
+    <meta name="msapplication-TileColor" content="{{ TILE_COLOR | default('#2b5797') }}">
+    <meta name="theme-color" content="{{ THEME_COLOR | default('#ffffff') }}">
+    {% if THEME_COLOR_DARK %}
+    <meta name="theme-color" content="{{ THEME_COLOR_DARK }}" media="(prefers-color-scheme: dark)">
+    {% endif %}
 
     {% set ga4_measurement_id = GA4_MEASUREMENT_ID | default(GOOGLE_TAG_ID | default(""), true) %}
     {% if ga4_measurement_id %}
@@ -189,19 +192,22 @@
     {% endblock extra_head %}
 
 </head>
-
 <body>
+    {% block header %}
     <header>
+        {% block site_brand %}
         <h1><a href="{{ SITEURL }}/">{{ SITENAME }}</a></h1>
-        <nav>
-            <ul>
+        {% endblock site_brand %}
+
+        {% block site_nav %}
+        {% set nav_items %}
             {% for title, link in MENUITEMS_START %}
                 <li><a href="{{ link }}">{{ title }}</a></li>
             {% endfor %}
             {% if DISPLAY_PAGES_ON_MENU %}
               {% for p in pages %}
                 {% if p.menu %}
-                <li{% if p == page %} class="active"{% endif %}><a href="{{ SITEURL }}/{{ p.url }}">{{ p.menu_title or p.title }}</a></li>
+                <li{% if p == page %} class="active"{% endif %}><a href="{{ SITEURL }}/{{ p.url }}"{% if p == page %} aria-current="page"{% endif %}>{{ p.menu_title or p.title }}</a></li>
                 {% endif %}
               {% endfor %}
             {% else %}
@@ -212,11 +218,17 @@
               {% endif %}
             {% endif %}
             {% for title, link in MENUITEMS_END %}
-                <li><a href="{{ link }}" target="_blank">{{ title }}</a></li>
+                <li><a href="{{ link }}" target="_blank" rel="noopener">{{ title }}</a></li>
             {% endfor %}
-            </ul>
+        {% endset %}
+        {% if nav_items | trim %}
+        <nav>
+            <ul>{{ nav_items }}</ul>
         </nav>
+        {% endif %}
+        {% endblock site_nav %}
     </header>
+    {% endblock header %}
     {% block precontent %}
     {% endblock %}
 	<main>
@@ -225,6 +237,8 @@
         {% block content %}
         {% endblock %}
 	</main>
+    {% block footer %}
+    {% endblock footer %}
 
 <script type="text/javascript">
 const copyButtonLabel = "Copy";
