@@ -5,7 +5,12 @@ from typing import Dict, List, Optional
 PATH = "content"
 PAGE_PATHS = ["."]
 ARTICLE_PATHS = ["posts"]
-STATIC_PATHS: List[str] = []
+# Site-level static files are conventionally kept alongside content, not inside
+# it. Map the optional CSS override back into the generated site's static tree.
+STATIC_PATHS: List[str] = ["../static"]
+EXTRA_PATH_METADATA = {
+    "../static/css/style.css": {"path": "static/css/style.css"},
+}
 
 SLUGIFY_SOURCE = "basename"
 
@@ -37,7 +42,6 @@ AUTHOR_FEED_RSS = None
 TRANSLATION_FEED_ATOM = None
 
 PLUGINS = [
-    "pelican.plugins.webassets",
     "pelican.plugins.sitemap",
     "voltaire.stats",
     "voltaire.wikilinks",
@@ -48,21 +52,13 @@ SITEMAP = {
 }
 
 THEME = os.path.join(os.path.dirname(os.path.realpath(__file__)), "theme")
-THEME_STATIC_PATHS = [
-    os.path.join(THEME, "static"),
-    os.path.join(os.getcwd(), "static"),
-]
-WEBASSETS_CONFIG = [
-    ("SASS_LOAD_PATHS", [str(Path.cwd() / "node_modules")]),
-    ("SASS_BIN", str(Path.cwd() / "node_modules" / ".bin" / "sass")),
-    ("SASS_USE_SCSS", True),
-]
+THEME_STATIC_PATHS = [os.path.join(THEME, "static")]
 
-# LOCAL_SCSS: Optional[str] = os.path.join(os.getcwd(), "static", "css", "style.scss")
-LOCAL_SCSS: Optional[str] = None
-path: Path = Path.cwd() / "static" / "css" / "style.scss"
+# LOCAL_CSS: Optional[str] = os.path.join(os.getcwd(), "static", "css", "style.css")
+LOCAL_CSS: Optional[str] = None
+path: Path = Path.cwd() / "static" / "css" / "style.css"
 if path.exists():
-    LOCAL_SCSS = str(path)
+    LOCAL_CSS = str(path)
 
 MARKDOWN = {
     "extension_configs": {

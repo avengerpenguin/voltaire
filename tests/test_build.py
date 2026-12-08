@@ -1,3 +1,5 @@
+import sys
+
 from bs4 import BeautifulSoup
 from pytest_shell.fs import create_files
 
@@ -48,6 +50,10 @@ GOOGLE_TAG_ID = "G-LEGACY123"
 """
 
 
+LOCAL_CSS = """body { color: rebeccapurple; }
+"""
+
+
 def test_single_page(shell, tmpdir):
     create_files(
         structure=[
@@ -62,10 +68,12 @@ def test_single_page(shell, tmpdir):
     pelican_output = result.stdout + result.stderr
     assert "ERROR" not in pelican_output
     assert "WARNING" not in pelican_output
+    print(pelican_output, file=sys.stderr)
 
     page_html = shell.run("cat", "output/page/index.html", cwd=tmpdir).stdout
     assert "<!DOCTYPE html>" in page_html
-    assert "common.min.css" in page_html
+    assert "common.css" in page_html
+    assert "common.min.css" not in page_html
 
     page = BeautifulSoup(page_html, "html.parser")
     assert (
@@ -76,6 +84,29 @@ def test_single_page(shell, tmpdir):
         page.select_one('meta[name="description"]')
     ]
     assert page.select_one('link[rel="canonical"]') is None
+
+
+def test_local_css_is_included_without_asset_pipeline(shell, tmpdir):
+    create_files(
+        structure=[
+            {"tasks.py": {"content": TASKS_PY}},
+            {"pelicanconf.py": {"content": PELICAN_CONF}},
+            {"content/page.md": {"content": PAGE_MD}},
+            {"static/css/style.css": {"content": LOCAL_CSS}},
+        ],
+        root=tmpdir,
+    )
+
+    result = shell.run("invoke", "build", cwd=tmpdir)
+    pelican_output = result.stdout + result.stderr
+    assert "ERROR" not in pelican_output
+    assert "WARNING" not in pelican_output
+
+    page_html = shell.run("cat", "output/page/index.html", cwd=tmpdir).stdout
+    assert "static/css/style.css" in page_html
+    assert (
+        shell.run("cat", "output/static/css/style.css", cwd=tmpdir).stdout == LOCAL_CSS
+    )
 
 
 def test_ga4_and_affiliate_tracking(shell, tmpdir):

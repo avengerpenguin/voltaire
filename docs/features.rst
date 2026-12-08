@@ -101,7 +101,7 @@ Voltaire uses `awsm.css <https://igoradamenko.github.io/awsm.css/>`_ by default 
 
 This loads Pico CSS 2.1.1's ``pico.classless.blue.min.css`` stylesheet. Omitting ``PICO_THEME`` retains awsm.css, so existing sites do not change unexpectedly.
 
-If you wish to custom your styles, create a file at the path ``static/css/style.scss`` and write any valid SCSS in that file.
+If you wish to customise your styles, create a standard CSS file at the path ``static/css/style.css``.
 
 Note that Voltaire currently only looks for a single file with that exact path.
 
