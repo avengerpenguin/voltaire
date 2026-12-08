@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 
 from bs4 import BeautifulSoup
 from pytest_shell.fs import create_files
@@ -74,6 +75,7 @@ def test_single_page(shell, tmpdir):
     assert "<!DOCTYPE html>" in page_html
     assert "common.css" in page_html
     assert "common.min.css" not in page_html
+    assert (Path(str(tmpdir)) / "output/theme/css/common.css").is_file()
 
     page = BeautifulSoup(page_html, "html.parser")
     assert (
