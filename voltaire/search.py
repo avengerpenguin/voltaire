@@ -735,11 +735,11 @@ class SearchGenerator:
         self.json_nodes.append(node)
 
     def create_tpage_node(self, srclink):
-        srcfile = open(
+        with open(
             os.path.join(self.output_path, self.tpages[srclink]),
             encoding="utf-8",
-        )
-        soup = BeautifulSoup(srcfile, "html.parser")
+        ) as srcfile:
+            soup = BeautifulSoup(srcfile, "html.parser")
         page_title = soup.title.string if soup.title is not None else ""
         page_text = soup.get_text()
 

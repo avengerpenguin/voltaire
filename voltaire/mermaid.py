@@ -1,8 +1,7 @@
 import os
 import re
 import tempfile
-from subprocess import PIPE, Popen
-from typing import List
+from subprocess import DEVNULL, PIPE, run
 
 from markdown.extensions import Extension
 from markdown.preprocessors import Preprocessor
@@ -18,11 +17,11 @@ def generate_image(mermaid_code: str) -> str:
     :param mermaid_code: Mermaid input code as a string.
     :return: SVG code as a string.
     """
-    tf = tempfile.NamedTemporaryFile(delete=False)
-    tf.write(mermaid_code.encode("utf8"))
-    tf.flush()
+    with tempfile.NamedTemporaryFile(delete=False) as source:
+        source.write(mermaid_code.encode("utf-8"))
+        source_name = source.name
 
-    name = f"{tf.name}.svg"
+    name = f"{source_name}.svg"
     cmdline = [
         "npm",
         "exec",
@@ -30,7 +29,7 @@ def generate_image(mermaid_code: str) -> str:
         "--",
         "mmdc",
         "-i",
-        tf.name,
+        source_name,
         "-o",
         name,
         "-c",
@@ -38,25 +37,26 @@ def generate_image(mermaid_code: str) -> str:
     ]
 
     try:
-        p = Popen(cmdline, stdout=PIPE, stderr=PIPE)
-        out, err = p.communicate()
-    except Exception as exc:
-        raise Exception("Failed to run mermaid: %s" % exc)
-    else:
-        if p.returncode == 0:
-            os.remove(tf.name)
-            with open(name) as f:
-                svg_string = f.read()
-            os.remove(name)
-            return svg_string
-        else:
-            raise RuntimeError(
-                f"Error calling mermaid: {str(err)}\nTemp files: {tf.name} and {name}\nCommand: {' '.join(cmdline)}"
-            )
+        result = run(cmdline, stdout=DEVNULL, stderr=PIPE, check=False)
+    except OSError as exc:
+        raise RuntimeError(f"Failed to run mermaid: {exc}") from exc
+
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"Error calling mermaid: {result.stderr!s}\n"
+            f"Temp files: {source_name} and {name}\n"
+            f"Command: {' '.join(cmdline)}"
+        )
+
+    os.remove(source_name)
+    with open(name, encoding="utf-8") as svg_file:
+        svg_string = svg_file.read()
+    os.remove(name)
+    return svg_string
 
 
 class MermaidProcessor(Preprocessor):
-    def run(self, lines: List[str]) -> List[str]:
+    def run(self, lines: list[str]) -> list[str]:
         def gen():
             looking_for_mermaids = True
             mermaid_code = ""
