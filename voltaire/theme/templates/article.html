@@ -14,7 +14,8 @@
     "name": "{{ article.title|striptags }}"
   }
 </script>
-{% endif %} {% endblock %} {% if GOOGLE_ADSENSE_CLIENT %} {% block precontent %}
+{% endif %} {% endblock %} {% block precontent %}
+{% if GOOGLE_ADSENSE_CLIENT and GOOGLE_ADSENSE_SLOT %}
 <aside>
   <div>
     <script
@@ -24,8 +25,8 @@
     <ins
       class="adsbygoogle"
       style="display: block"
-      data-ad-client="ca-pub-7863038150136152"
-      data-ad-slot="7277566797"
+      data-ad-client="{{ GOOGLE_ADSENSE_CLIENT }}"
+      data-ad-slot="{{ GOOGLE_ADSENSE_SLOT }}"
       data-ad-format="auto"
     ></ins>
     <script>
@@ -33,7 +34,8 @@
     </script>
   </div>
 </aside>
-{% endblock %} {% endif %} {% block content %}
+{% endif %}
+{% endblock %} {% block content %}
 <section id="content" class="body">
   <header>
     <h1 class="entry-title">
